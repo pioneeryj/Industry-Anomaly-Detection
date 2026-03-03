@@ -1,9 +1,9 @@
 OUTPUT_DIR:
-  './log_CUSTOM_DUSAN'
+  './log_CUSTOM_INDUSTRY'
 
 DATASET:
   name: 'CUSTOM_MASK_ND'
-  custom_object_name: 'dusan_hole'
+  custom_object_name: 'industry_hole'
   custom_train_count: 16
   custom_test_count: 14
   # During evaluation, sample support images from the train split only (no test-image leakage into support).
@@ -32,8 +32,8 @@ TRAIN:
   method: 'SOFS'
 
   # Your data
-  dataset_path: '/nas_homes/dataset/dusan_hole'
-  mask_path: '/nas_homes/dataset/dusan_hole_masks'
+  dataset_path: '/nas_homes/dataset/industry_hole'
+  mask_path: '/nas_homes/dataset/industry_hole_masks'
 
   backbone: 'dinov2_vitb14'
   backbone_load_state_dict: True
@@ -86,8 +86,8 @@ TEST:
   method: 'SOFS'
 
   # Used only when TEST.enable=True, but also used for "test during training" dataloader
-  dataset_path: '/nas_homes/dataset/dusan_hole'
-  mask_path: '/nas_homes/dataset/dusan_hole_masks'
+  dataset_path: '/nas_homes/dataset/industry_hole'
+  mask_path: '/nas_homes/dataset/industry_hole_masks'
 
   load_checkpoint: False
   load_model_path: "./"

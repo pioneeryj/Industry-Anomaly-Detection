@@ -36,13 +36,25 @@ def _accumulate_confusion(pred01: torch.Tensor, gt01: torch.Tensor) -> Tuple[int
     return tp, fp, fn, tn
 
 
-def _finalize(tp: int, fp: int, fn: int, tn: int) -> BinarySegMetrics:
+def _sample_dice(tp: int, fp: int, fn: int) -> Optional[float]:
+    """Per-sample Dice (F1). Returns None when GT is all-background (undefined); caller should skip."""
+    denom = 2 * tp + fp + fn
+    if denom == 0:
+        return None
+    return (2.0 * tp) / denom
+
+
+def _finalize(tp: int, fp: int, fn: int, tn: int, dice_sum: float = None, n_samples: int = None) -> BinarySegMetrics:
     eps = 1e-10
     pixel_acc = (tp + tn) / (tp + tn + fp + fn + eps)
     iou_fg = tp / (tp + fp + fn + eps)
     iou_bg = tn / (tn + fp + fn + eps)
     miou = (iou_fg + iou_bg) / 2.0
-    dice = (2.0 * tp) / (2.0 * tp + fp + fn + eps)
+    # Use per-sample mean Dice if available, otherwise fall back to global Dice.
+    if dice_sum is not None and n_samples is not None and n_samples > 0:
+        dice = dice_sum / n_samples
+    else:
+        dice = (2.0 * tp) / (2.0 * tp + fp + fn + eps)
     return BinarySegMetrics(
         pixel_acc=float(pixel_acc),
         miou=float(miou),

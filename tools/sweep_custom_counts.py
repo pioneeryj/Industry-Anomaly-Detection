@@ -53,7 +53,7 @@ def main():
     rows = []
     for n_train in counts:
         # Train config (disable in-training test to keep runtime focused).
-        base_out = f"./log_SWEEP_DUSAN_TRAINCOUNT_{n_train}"
+        base_out = f"./log_SWEEP_INDUSTRY_TRAINCOUNT_{n_train}"
         opts = [
             "NUM_GPUS", "1",
             "DEVICE", str(int(args.device.split(",")[0])),
@@ -114,7 +114,7 @@ def main():
     out_csv = args.output_csv
     if out_csv is None:
         ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-        out_csv = f"./sweep_metrics_dusan_{ts}.csv"
+        out_csv = f"./sweep_metrics_industry_{ts}.csv"
     out_csv = os.path.abspath(out_csv)
 
     os.makedirs(os.path.dirname(out_csv), exist_ok=True)

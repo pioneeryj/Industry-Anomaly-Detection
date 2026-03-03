@@ -532,11 +532,13 @@ def epoch_validate_non_resize_ss(val_loader, model, epoch, cfg, rand_seed, mode=
         raise NotImplementedError
 
     test_num = 0
-    # Extra scalar metrics (binary segmentation): pixel accuracy + Dice(F1) over the full eval set.
+    # Extra scalar metrics (binary segmentation): pixel accuracy + per-sample mean Dice(F1).
     tp_total = 0
     fp_total = 0
     fn_total = 0
     tn_total = 0
+    dice_sum = 0.0
+    n_samples = 0
 
     val_iter = _iter_with_tqdm(
         val_loader,
@@ -688,10 +690,18 @@ def epoch_validate_non_resize_ss(val_loader, model, epoch, cfg, rand_seed, mode=
             pred = pred[:h, :w]
             original_mask = original_mask[:h, :w]
 
-        tp_total += int(((pred == 1) & (original_mask == 1)).sum().item())
-        fp_total += int(((pred == 1) & (original_mask == 0)).sum().item())
-        fn_total += int(((pred == 0) & (original_mask == 1)).sum().item())
-        tn_total += int(((pred == 0) & (original_mask == 0)).sum().item())
+        _tp = int(((pred == 1) & (original_mask == 1)).sum().item())
+        _fp = int(((pred == 1) & (original_mask == 0)).sum().item())
+        _fn = int(((pred == 0) & (original_mask == 1)).sum().item())
+        _tn = int(((pred == 0) & (original_mask == 0)).sum().item())
+        tp_total += _tp
+        fp_total += _fp
+        fn_total += _fn
+        tn_total += _tn
+        _denom = 2 * _tp + _fp + _fn
+        if _denom > 0:  # skip all-background samples (GT empty, Dice undefined)
+            dice_sum += 2.0 * _tp / _denom
+            n_samples += 1
 
         intersection, union, target = intersectionAndUnionGPU(pred.cuda(), original_mask.cuda(), 2, 255)
         intersection, union, target = intersection.cpu().numpy(), union.cpu().numpy(), target.cpu().numpy()
@@ -777,7 +787,7 @@ def epoch_validate_non_resize_ss(val_loader, model, epoch, cfg, rand_seed, mode=
 
         eps = 1e-10
         pixel_acc = (tp_total + tn_total) / (tp_total + tn_total + fp_total + fn_total + eps)
-        dice = (2.0 * tp_total) / (2.0 * tp_total + fp_total + fn_total + eps)
+        dice = dice_sum / n_samples if n_samples > 0 else 0.0
         LOGGER.info(
             "[SHOT_METRICS] shot=%d s_in_shot=%d pixel_acc=%.6f dice=%.6f mIoU=%.6f",
             int(cfg.DATASET.shot),

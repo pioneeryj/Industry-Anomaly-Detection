@@ -115,6 +115,12 @@ _C.TRAIN.SOFS.vit_patch_size = 14
 # eta in the paper
 _C.TRAIN.SOFS.smooth_r = 1e5
 
+# Multi-scale feature settings for detecting both small defects and large pattern anomalies
+# When enabled, features are augmented with coarse (pooled) versions to capture global context
+_C.TRAIN.SOFS.use_multiscale = True
+_C.TRAIN.SOFS.multiscale_scales = [2, 4]  # Pooling kernel sizes
+_C.TRAIN.SOFS.multiscale_betas = [0.5, 0.25]  # Weights for each coarse scale
+
 # Optional training controls for CUSTOM_MASK_ND (and other datasets that want to split normal vs abnormal streams).
 # When True, the episodic train loader can exclude normal samples (and use them only for a normal-regularizer).
 _C.TRAIN.SOFS.exclude_normal_from_episode = False
@@ -127,14 +133,15 @@ _C.TRAIN.LOSS.dice_weight = 1.
 _C.TRAIN.LOSS.ce_weight = 0.01
 
 _C.TRAIN_SETUPS = CfgNode()
-_C.TRAIN_SETUPS.batch_size = 4
-_C.TRAIN_SETUPS.num_workers = 8
+_C.TRAIN_SETUPS.batch_size = 1
+_C.TRAIN_SETUPS.num_workers = 2
 _C.TRAIN_SETUPS.learning_rate = 1e-5
 _C.TRAIN_SETUPS.epochs = 50
 _C.TRAIN_SETUPS.optimizer_momentum = 0.9
 _C.TRAIN_SETUPS.weight_decay = 0.01
 _C.TRAIN_SETUPS.poly_training = True
 _C.TRAIN_SETUPS.lr_multiple = 2.
+_C.TRAIN_SETUPS.grad_accum_steps = 1  # gradient accumulation steps (effective_bs = batch_size * grad_accum_steps)
 
 _C.TRAIN_SETUPS.TEST_SETUPS = CfgNode()
 _C.TRAIN_SETUPS.TEST_SETUPS.test_state = True
@@ -159,9 +166,9 @@ _C.TEST.VISUALIZE.save_figure = True
 _C.TEST.VISUALIZE.sample_prob = 0.1
 
 _C.TEST_SETUPS = CfgNode()
-_C.TEST_SETUPS.batch_size = 4
+_C.TEST_SETUPS.batch_size = 1
 
-_C.TEST_SETUPS.ND_batch_size = 4
+_C.TEST_SETUPS.ND_batch_size = 1
 
 
 def get_cfg():

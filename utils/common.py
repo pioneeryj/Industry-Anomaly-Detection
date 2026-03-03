@@ -287,7 +287,7 @@ def plot_qualitative_results(img, fig_save_path, file_name, rgba_img):
     plt.axis("off")
     plt.savefig(os.path.join(fig_save_path, file_name + "_on_mask.jpg"), bbox_inches='tight',
                 pad_inches=0.0, dpi=300)
-    plt.clf()
+    plt.close()
 
 
 def plot_heatmap(img, ohm, fig_save_path, file_name):
@@ -366,7 +366,7 @@ def produce_qualitative_result(
     plt.axis("off")
     plt.savefig(os.path.join(fig_save_path, true_name + "_image.jpg"), bbox_inches='tight',
                 pad_inches=0.0, dpi=300)
-    plt.clf()
+    plt.close()
 
     plot_qualitative_results(img=img, fig_save_path=fig_save_path, file_name=true_name + "true_label",
                              rgba_img=true_rgba)
@@ -424,7 +424,7 @@ def produce_qualitative_result_open_domain(
     plt.axis("off")
     plt.savefig(os.path.join(fig_save_path, true_name + "_image.jpg"), bbox_inches='tight',
                 pad_inches=0.0, dpi=300)
-    plt.clf()
+    plt.close()
 
     plot_qualitative_results(img=img, fig_save_path=fig_save_path, file_name=true_name + "output_label",
                              rgba_img=oav_rgba)

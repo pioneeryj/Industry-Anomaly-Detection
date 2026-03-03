@@ -12,7 +12,8 @@ matplotlib==3.7.1
 # which are from OpenMMLab MMCV 1.x. MMCV 2.x moves runner/init utils to MMEngine,
 # causing `ModuleNotFoundError: mmcv.cnn.utils.weight_init`.
 # Use MMCV 1.6.1 to match mmsegmentation==0.27.0 and this repo's imports.
-mmcv-full==1.6.1
+
+# mmcv-full==1.6.1
 mmsegmentation==0.27.0
 numpy==1.24.2
 omegaconf==2.3.0

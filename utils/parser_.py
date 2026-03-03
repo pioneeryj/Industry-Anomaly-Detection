@@ -97,6 +97,7 @@ def load_config(args, path_to_config=None):
         cfg.OUTPUT_DIR,
         cfg.DATASET.name,
         method,
+        f"shot{cfg.DATASET.shot}",
         str(cfg.RNG_SEED)
     ])
     os.makedirs(cfg.OUTPUT_DIR, exist_ok=True)

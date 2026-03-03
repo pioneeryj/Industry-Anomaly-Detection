@@ -11,22 +11,33 @@ __pycache__/
 .vscode/
 .nfs*
 
-# Logs / outputs
-*.log
-log_*/
-log_CUSTOM_*/
-figure_save/
-
-# Eval outputs (keep local by default)
-dataset_final_metrics_*.csv
-dataset_final_metrics_figures/
-
-# Data artifacts
+# Checkpoints & model weights
+checkpoint/
+checkpoints/
 *.pth
 *.pt
 *.ckpt
 
+# Visualization outputs
+visualization/
+figure_save/
+dataset_final_metrics_figures/
+test_dataset_final_figures/
+SHOTS_TEST_OUTPUT/
+
+# Logs / outputs
+*.log
+log_*/
+log_CUSTOM_*/
+
+# Eval outputs (keep local by default)
+dataset_final_metrics_*.csv
+shot_metrics_*.csv
+
 # Large datasets (keep local)
 Open_Domain_Data/
+
+# Claude internal
+.claude/
 
 

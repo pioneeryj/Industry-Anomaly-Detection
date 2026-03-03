@@ -1,6 +1,6 @@
 import random
 import numbers
-import collections
+import collections.abc
 import cv2
 
 import torch
@@ -19,7 +19,7 @@ class Compose(object):
 class RandRotate(object):
     # Randomly rotate image & label with rotate factor in [rotate_min, rotate_max]
     def __init__(self, rotate, padding, ignore_label=0, p=0.5):
-        assert (isinstance(rotate, collections.Iterable) and len(rotate) == 2)
+        assert (isinstance(rotate, collections.abc.Iterable) and len(rotate) == 2)
         if isinstance(rotate[0], numbers.Number) and isinstance(rotate[1], numbers.Number) and rotate[0] < rotate[1]:
             self.rotate = rotate
         else:

@@ -9,23 +9,23 @@ DATASET:
   custom_split_train_tag: '_train_'
   custom_split_test_tag: '_test_'
   custom_support_from_train: True
-  # Evaluate on the full dataset (train + test query images combined).
-  custom_eval_use_all_pairs: True
+  # Evaluate on test split only (set to True to use train + test combined).
+  custom_eval_use_all_pairs: False
 
-  image_size: 518
-  mask_size: 518
-  unified_mask_size: 4500
+  image_size: 392
+  mask_size: 392
+  unified_mask_size: 1024
   rotate_min: -10
   rotate_max: 10
 
   area_resize_ratio: 0.01
-  crop_size: 518
+  crop_size: 392
   crop_ratio: [ 1.0, 1.0 ]
 
   test_sample_repeated_multiple: 1
   few_shot_repeated_multiple: 1
   shot: 1
-  s_in_shot: 4
+  s_in_shot: 2
   split: 0
 
   normal_sample_sampling_prob: 0.3
@@ -98,6 +98,6 @@ TEST:
 
 TEST_SETUPS:
   batch_size: 1
-  ND_batch_size: 1
+  ND_batch_size: 1  # OOM 방지: 2→1
 
 

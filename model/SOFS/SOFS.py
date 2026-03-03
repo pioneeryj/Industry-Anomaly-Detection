@@ -7,7 +7,8 @@ from utils import load_backbones
 from einops import rearrange
 
 from model.SOFS.Feature_Recorrect import Feature_Recorrect_Module
-from model.SOFS.utils import Weighted_GAP, get_similarity, get_normal_similarity, conv_down_sample_vit
+from model.SOFS.utils import Weighted_GAP, get_similarity, get_normal_similarity, conv_down_sample_vit, \
+    get_similarity_multiscale, get_normal_similarity_multiscale
 
 
 class SOFS(nn.Module):
@@ -71,6 +72,11 @@ class SOFS(nn.Module):
             self.preprocessing_dim = [1024] * len(prior_layer_pointer)
 
         self.cfg = cfg
+
+        # Multi-scale feature settings for detecting both small defects and large pattern anomalies
+        self.use_multiscale = getattr(cfg.TRAIN.SOFS, 'use_multiscale', True)
+        self.multiscale_scales = getattr(cfg.TRAIN.SOFS, 'multiscale_scales', [2, 4])
+        self.multiscale_betas = getattr(cfg.TRAIN.SOFS, 'multiscale_betas', [0.5, 0.25])
 
         reduce_dim = cfg.TRAIN.SOFS.reduce_dim
         fea_dim = sum(self.preprocessing_dim)
@@ -216,15 +222,20 @@ class SOFS(nn.Module):
                                                      each_layer_supp_feat.shape[-1])
                 supp_feat_bin_list.append(supp_feat_bin)
 
-            # semantic similarity
+            # semantic similarity (with multi-scale features)
             if self.shot == 1:
                 similarity2 = []
                 for layer_pointer in self.prior_layer_pointer:
-                    similarity2.append(get_similarity(eval('query_feat_' + str(layer_pointer)),
-                                                      eval('supp_feat_' + str(layer_pointer)),
-                                                      mask,
-                                                      patch_size=patch_size,
-                                                      conv_vit_down_sampling=conv_vit_down_sampling))  # b c h w, (bn) c h w, (bn) 1 h w --> b 1 h w
+                    similarity2.append(get_similarity_multiscale(
+                        eval('query_feat_' + str(layer_pointer)),
+                        eval('supp_feat_' + str(layer_pointer)),
+                        mask,
+                        patch_size=patch_size,
+                        conv_vit_down_sampling=conv_vit_down_sampling,
+                        use_multiscale=self.use_multiscale,
+                        scales=self.multiscale_scales,
+                        betas=self.multiscale_betas
+                    ))  # b c h w, (bn) c h w, (bn) 1 h w --> b 1 h w
                 semantic_similarity = torch.concat(similarity2, dim=1)
             else:
                 mask = rearrange(mask, "(b n) c h w -> b n c h w", n=self.shot)
@@ -234,24 +245,36 @@ class SOFS(nn.Module):
                                               n=self.shot)
                     similarity2 = []
                     for i in range(self.shot):
-                        similarity2.append(get_similarity(eval('query_feat_' + str(layer_pointer)),
-                                                          tmp_supp_feat[:, i, ...],
-                                                          mask=mask[:, i, ...],
-                                                          patch_size=patch_size,
-                                                          conv_vit_down_sampling=conv_vit_down_sampling))
+                        similarity2.append(get_similarity_multiscale(
+                            eval('query_feat_' + str(layer_pointer)),
+                            tmp_supp_feat[:, i, ...],
+                            mask=mask[:, i, ...],
+                            patch_size=patch_size,
+                            conv_vit_down_sampling=conv_vit_down_sampling,
+                            use_multiscale=self.use_multiscale,
+                            scales=self.multiscale_scales,
+                            betas=self.multiscale_betas
+                        ))
 
                     similarity2 = torch.stack(similarity2, dim=1).mean(1)
                     layer_similarity.append(similarity2)
                 mask = rearrange(mask, "b n c h w -> (b n) c h w")
                 semantic_similarity = torch.concat(layer_similarity, dim=1)
 
-            # normal similarity
+            # normal similarity (with multi-scale features)
             layer_out = []
             for idx, layer_pointer in enumerate(self.prior_layer_pointer):
                 tmp_s = eval('supp_feat_' + str(layer_pointer))
                 tmp_q = eval('query_feat_' + str(layer_pointer))
 
-                abnormal_dis = get_normal_similarity(tmp_q, tmp_s, mask, self.shot, patch_size=patch_size, conv_vit_down_sampling=conv_vit_down_sampling)
+                abnormal_dis = get_normal_similarity_multiscale(
+                    tmp_q, tmp_s, mask, self.shot, 
+                    patch_size=patch_size, 
+                    conv_vit_down_sampling=conv_vit_down_sampling,
+                    use_multiscale=self.use_multiscale,
+                    scales=self.multiscale_scales,
+                    betas=self.multiscale_betas
+                )
                 layer_out.append(abnormal_dis)
             normal_similarity = torch.concat(layer_out, dim=1)
             each_normal_similarity = (normal_similarity.max(1)[0]).unsqueeze(1)

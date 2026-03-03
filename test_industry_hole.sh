@@ -6,14 +6,14 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "${REPO_ROOT}"
 
 # Default shots to evaluate.
-SHOTS="${SHOTS:-1 2 4 8 16}"
+SHOTS="${SHOTS:-1 2 4 8 16 32 64}"
 
 # Summary CSV (appended). Set empty to disable.
-SHOT_METRICS_CSV="${SHOT_METRICS_CSV:-${REPO_ROOT}/shot_metrics_dusan_hole.csv}"
+SHOT_METRICS_CSV="${SHOT_METRICS_CSV:-${REPO_ROOT}/shot_metrics_industry_hole.csv}"
 
 # Paths (override via env vars if needed)
-CFG_TEST="${CFG_TEST:-${REPO_ROOT}/method_config/CUSTOM/Test/SOFS_dusan_hole_test.yaml}"
-CFG_TRAIN="${CFG_TRAIN:-${REPO_ROOT}/method_config/CUSTOM/Train/SOFS_dusan_hole.yaml}"
+CFG_TEST="${CFG_TEST:-${REPO_ROOT}/method_config/CUSTOM/Test/SOFS_industry_hole_test.yaml}"
+CFG_TRAIN="${CFG_TRAIN:-${REPO_ROOT}/method_config/CUSTOM/Train/SOFS_industry_hole.yaml}"
 
 # DINOv2 backbone checkpoint (expected to be present in this repo; override if you keep it elsewhere)
 if [[ -n "${DINO_CKPT:-}" ]]; then
@@ -27,7 +27,7 @@ else
 fi
 
 # If you want a train-count sweep (1,2,4,8,16) with metrics on both train/test splits:
-#   SWEEP_COUNTS="1,2,4,8,16" SWEEP_TEST_COUNT=14 SWEEP_EPOCHS=50 bash test_dusan_hole.sh
+#   SWEEP_COUNTS="1,2,4,8,16" SWEEP_TEST_COUNT=14 SWEEP_EPOCHS=50 bash test_industry_hole.sh
 if [[ -n "${SWEEP_COUNTS:-}" ]]; then
   SWEEP_TEST_COUNT="${SWEEP_TEST_COUNT:-14}"
   SWEEP_EPOCHS_OPT=()
@@ -86,7 +86,7 @@ for SHOT in ${SHOTS}; do
   echo "===================="
 
   # Separate output dir per shot so figure_save doesn't mix.
-  BASE_OUT="./log_CUSTOM_DUSAN_TEST_SHOT_${SHOT}"
+  BASE_OUT="./log_CUSTOM_INDUSTRY_TEST_SHOT_${SHOT}"
   LOG_FILE="${REPO_ROOT}/test_shot_${SHOT}.log"
 
   # Run test and capture logs (for parsing [SHOT_METRICS] line).

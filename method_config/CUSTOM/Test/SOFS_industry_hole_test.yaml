@@ -1,9 +1,9 @@
 OUTPUT_DIR:
-  './log_CUSTOM_DUSAN_TEST'
+  './log_CUSTOM_INDUSTRY_TEST'
 
 DATASET:
   name: 'CUSTOM_MASK_ND'
-  custom_object_name: 'dusan_hole'
+  custom_object_name: 'industry_hole'
   custom_train_count: 16
   custom_test_count: 14
   image_size: 518
@@ -28,8 +28,8 @@ TRAIN:
   enable: False
   save_model: False
   method: 'SOFS'
-  dataset_path: '/nas_homes/dataset/dusan_hole'
-  mask_path: '/nas_homes/dataset/dusan_hole_masks'
+  dataset_path: '/nas_homes/dataset/industry_hole'
+  mask_path: '/nas_homes/dataset/industry_hole_masks'
 
   backbone: 'dinov2_vitb14'
   backbone_load_state_dict: True
@@ -80,8 +80,8 @@ TRAIN_SETUPS:
 TEST:
   enable: True
   method: 'SOFS'
-  dataset_path: '/nas_homes/dataset/dusan_hole'
-  mask_path: '/nas_homes/dataset/dusan_hole_masks'
+  dataset_path: '/nas_homes/dataset/industry_hole'
+  mask_path: '/nas_homes/dataset/industry_hole_masks'
 
   load_checkpoint: True
   # After training, set this to the saved checkpoint path under OUTPUT_DIR*/checkpoints/*.pth

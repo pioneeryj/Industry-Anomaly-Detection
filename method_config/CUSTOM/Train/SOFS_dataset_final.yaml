@@ -27,7 +27,7 @@ DATASET:
 
   test_sample_repeated_multiple: 1
   few_shot_repeated_multiple: 1
-  shot: 1
+  shot: 64
   s_in_shot: 4
   split: 0
 

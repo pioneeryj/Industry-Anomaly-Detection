@@ -5,8 +5,8 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "${REPO_ROOT}"
 
 # Default: use repo checkpoint (override via CKPT_PATH=...)
-DEFAULT_BEST_CKPT="${REPO_ROOT}/log_CUSTOM_DATASET_FINAL_CUSTOM_MASK_ND_SOFS_54/checkpoints/best_method_SOFS_CUSTOM_MASK_ND_split_0_.pth"
-DEFAULT_LAST_CKPT="${REPO_ROOT}/checkpoints/last.pth"
+DEFAULT_BEST_CKPT="${REPO_ROOT}/log_CUSTOM_DATASET_FINAL_MULTISCALE_CUSTOM_MASK_ND_SOFS_shot2_54/checkpoints/epoch_50.pth"
+DEFAULT_LAST_CKPT="${REPO_ROOT}/log_CUSTOM_DATASET_FINAL_MULTISCALE_CUSTOM_MASK_ND_SOFS_shot2_54/checkpoints/last.pth"
 
 # Prefer the best-method checkpoint from the dataset_final training log, if present.
 if [[ -z "${CKPT_PATH:-}" ]]; then
@@ -35,18 +35,18 @@ if [[ -z "${DINO_CKPT:-}" ]]; then
 fi
 
 # Shots to evaluate (space-separated). Example: SHOTS="1 2 4 8 16" bash test_dataset_final.sh
-SHOTS="${SHOTS:-1 2 4 8 16}"
+SHOTS="${SHOTS:-16}"
 SHOTS_CSV="$(echo "${SHOTS}" | tr ' ' ',')"
 
 # Output prefix (3 CSVs will be created: _overall.csv, _by_type.csv, _by_status.csv)
 OUT_PREFIX="${OUT_PREFIX:-${REPO_ROOT}/dataset_final_metrics}"
-# Dataloader workers (0 is safest if you suspect a hang)
-NUM_WORKERS="${NUM_WORKERS:-0}"
-# Save prediction visualizations
+# Dataloader workers (increase for faster data loading)
+NUM_WORKERS="${NUM_WORKERS:-4}"
+# Save prediction visualizations (set to 0 to skip and speed up evaluation)
 SAVE_FIGURES="${SAVE_FIGURES:-1}"
-FIGURE_SAMPLE_PROB="${FIGURE_SAMPLE_PROB:-1.0}"
+FIGURE_SAMPLE_PROB="${FIGURE_SAMPLE_PROB:-0.3}"
 
-CUDA_VISIBLE_DEVICES=0 python "${REPO_ROOT}/tools/eval_grouped_custom_mask.py" \
+CUDA_VISIBLE_DEVICES=1 python "${REPO_ROOT}/tools/eval_grouped_custom_mask.py" --device "0" \
   --cfg "${CFG_TEST}" \
   --ckpt "${CKPT_PATH}" \
   ${DINO_CKPT:+--dino_ckpt "${DINO_CKPT}"} \
@@ -56,6 +56,7 @@ CUDA_VISIBLE_DEVICES=0 python "${REPO_ROOT}/tools/eval_grouped_custom_mask.py" \
   --out_prefix "${OUT_PREFIX}" \
   --num_workers "${NUM_WORKERS}" \
   $([[ "${SAVE_FIGURES}" == "1" ]] && echo --save_figures) \
+  --figure_dir "${REPO_ROOT}/test_dataset_final_figures" \
   --figure_sample_prob "${FIGURE_SAMPLE_PROB}" \
   | tee "${REPO_ROOT}/test_dataset_final.log"
 
